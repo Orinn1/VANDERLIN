@@ -804,12 +804,33 @@ function VanderlinUI:CreateWindow(opts)
         Alive = alive,
     }
 
-    -- Keep PC mouse cursor unlocked while Hub is open (overrides SaimaiCamera LockCenter; zero cost when hidden)
+    -- Dual-layer PC mouse cursor unlock while Hub is open (Modal button + RenderStepped override for SaimaiCamera LockCenter; zero cost when hidden)
     if not IS_MOBILE then
+        local mouseUnlocker = create("TextButton", {
+            Name = "MouseUnlocker",
+            Text = "",
+            BackgroundTransparency = 1,
+            BorderSizePixel = 0,
+            Size = UDim2.fromOffset(0, 0),
+            Modal = true,
+            Visible = true,
+            ZIndex = 1,
+            Parent = mainGui,
+        })
         local mouseConn = nil
         local function syncMouseUnlock(vis)
             local shouldRun = alive() and (vis == true) and mainGui.Parent ~= nil
+            pcall(function()
+                if mouseUnlocker and mouseUnlocker.Parent then
+                    mouseUnlocker.Modal = shouldRun
+                    mouseUnlocker.Visible = shouldRun
+                end
+            end)
             if shouldRun and not mouseConn then
+                pcall(function()
+                    UserInputService.MouseBehavior = Enum.MouseBehavior.Default
+                    UserInputService.MouseIconEnabled = true
+                end)
                 mouseConn = track(RunService.RenderStepped:Connect(function()
                     if not alive() or not uiVisible then
                         if mouseConn then pcall(function() mouseConn:Disconnect() end) mouseConn = nil end
