@@ -1210,15 +1210,24 @@ local function isValidKey(key)
     return key == CONFIG.MasterKey
 end
 
--- Fetch script text (executor-safe HTTP)
+-- Fetch script text (executor-safe HTTP with instant GitHub CDN cache-bust)
 local function httpGet(url)
+    local fetchUrl = tostring(url or "")
+    if fetchUrl ~= "" then
+        local sep = string.find(fetchUrl, "?", 1, true) and "&" or "?"
+        fetchUrl = fetchUrl .. sep .. "t=" .. tostring(os.time())
+    end
     local reqFn = nil
     if type(request) == "function" then reqFn = request
     elseif type(http_request) == "function" then reqFn = http_request
     elseif type(syn) == "table" and type(syn.request) == "function" then reqFn = syn.request
     elseif type(http) == "table" and type(http.request) == "function" then reqFn = http.request end
     if reqFn then
-        local ok, res = pcall(reqFn, { Url = url, Method = "GET" })
+        local ok, res = pcall(reqFn, {
+            Url = fetchUrl,
+            Method = "GET",
+            Headers = { ["Cache-Control"] = "no-cache" },
+        })
         if ok then
             if type(res) == "table" then
                 local code = tonumber(res.StatusCode) or tonumber(res.statusCode)
@@ -1233,7 +1242,7 @@ local function httpGet(url)
             end
         end
     end
-    local ok, body = pcall(function() return game:HttpGet(url) end)
+    local ok, body = pcall(function() return game:HttpGet(fetchUrl) end)
     if ok and type(body) == "string" then
         return body
     end
@@ -1420,6 +1429,32 @@ end))
 
 -- Subtle living border gradient & occasional metallic gleam on Verify button (PC only, auto-sleeps when hidden)
 if not IS_MOBILE then
+    -- Native Modal mouse unlocker while Loader key screen is visible on PC
+    local loaderMouseBtn = create("TextButton", {
+        Name = "LoaderMouseUnlocker",
+        Text = "",
+        BackgroundTransparency = 1,
+        BorderSizePixel = 0,
+        Size = UDim2.fromOffset(0, 0),
+        Modal = false,
+        Visible = false,
+        ZIndex = 1,
+        Parent = screenGui,
+    })
+    local function syncLoaderMouse()
+        local on = alive() and main.Visible and screenGui.Enabled
+        pcall(function()
+            loaderMouseBtn.Modal = on
+            loaderMouseBtn.Visible = on
+            if on then
+                UserInputService.MouseBehavior = Enum.MouseBehavior.Default
+                UserInputService.MouseIconEnabled = true
+            end
+        end)
+    end
+    track(main:GetPropertyChangedSignal("Visible"):Connect(syncLoaderMouse))
+    track(screenGui:GetPropertyChangedSignal("Enabled"):Connect(syncLoaderMouse))
+
     task.spawn(function()
         local TweenService = game:GetService("TweenService")
         local rot = 90
