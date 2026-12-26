@@ -5773,20 +5773,19 @@ if showAutoFarmTab and RPFishPage then
     end
 
     local STASH_ITEMS = { "Fish", "Mackerel", "Squid", "Salmon", "Crab", "Tuna", "Shark", "Treasure", "Carrot" }
-    local okRPItems, RPItemsMod = pcall(function()
-        return SharedFolder and require(SharedFolder:WaitForChild("RPItems", 5))
-    end)
-    if not okRPItems or type(RPItemsMod) ~= "table" then RPItemsMod = nil end
-
-    local okTrunkCfg, TrunkCfg = pcall(function()
-        return SharedFolder and require(SharedFolder:WaitForChild("VehicleTrunkConfig", 5))
-    end)
-    if not okTrunkCfg or type(TrunkCfg) ~= "table" then TrunkCfg = nil end
-
-    local okSMP, SaimaiMotorPlayer = pcall(function()
-        return SharedFolder and require(SharedFolder:WaitForChild("SaimaiMotorPlayer", 5))
-    end)
-    if not okSMP or type(SaimaiMotorPlayer) ~= "table" then SaimaiMotorPlayer = nil end
+    local function loadSharedMod(name)
+        if not SharedFolder then return nil end
+        local mod = SharedFolder:FindFirstChild(name)
+        if not mod and isRoleplayMode then
+            mod = SharedFolder:WaitForChild(name, 2)
+        end
+        if not mod then return nil end
+        local okM, res = pcall(require, mod)
+        return (okM and type(res) == "table") and res or nil
+    end
+    local RPItemsMod = loadSharedMod("RPItems")
+    local TrunkCfg = loadSharedMod("VehicleTrunkConfig")
+    local SaimaiMotorPlayer = loadSharedMod("SaimaiMotorPlayer")
 
     local VehicleTrunkRemote = ReplicatedStorage:FindFirstChild("VehicleTrunk")
     local VehicleLockFolder = ReplicatedStorage:FindFirstChild("Vehicle_LockV2")
@@ -6917,10 +6916,7 @@ if showAutoFarmTab and RPFishPage then
         Description = "Prioritizes SAIMAI_Cabinet vault transfer without spawning a vehicle",
         Default = true,
     })
-    local okHC, HungerCfg = pcall(function()
-        return SharedFolder and require(SharedFolder:WaitForChild("HungerConfig", 5))
-    end)
-    if not okHC or type(HungerCfg) ~= "table" then HungerCfg = nil end
+    local HungerCfg = loadSharedMod("HungerConfig")
     local RainbowRemotesFolder = ReplicatedStorage:FindFirstChild("RainbowRemotes")
     local UseSkinItemRemote = RainbowRemotesFolder and RainbowRemotesFolder:FindFirstChild("UseSkinItem")
     local lastAutoEatAt = 0
