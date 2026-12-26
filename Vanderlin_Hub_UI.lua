@@ -2265,11 +2265,11 @@ do
         if g then g.KrozSaimaiRpAutoBusyFn = nil end
     end)
 
-    -- Roleplay detection (shows Auto Farm on Roleplay & non-Training test places)
+    -- Always show Automation tab across both Training & Roleplay
     local RPSet2Folder = ReplicatedStorage:FindFirstChild("RPSet2")
     local SaimaiGardenFolder = ReplicatedStorage:FindFirstChild("SaimaiGarden")
     local isRoleplayMode = (RPSet2Folder ~= nil or SaimaiGardenFolder ~= nil or ReplicatedStorage:GetAttribute("SaimaiPlaceMode") == "Roleplay")
-    local showAutoFarmTab = isRoleplayMode or (game.PlaceId ~= 94073499984480)
+    local showAutoFarmTab = true
 
     -- Sidebar Tabs: Automation | PvP | Armory
     local RPPage = showAutoFarmTab and Win:AddTab("Automation") or nil
@@ -2711,28 +2711,37 @@ do
         local win = Instance.new("Frame")
         win.AnchorPoint = Vector2.new(0, 0)
         win.Position = UDim2.fromOffset(100, 100)
-        win.Size = KrozUI.IsMobile and UDim2.fromOffset(244, 310) or UDim2.fromOffset(312, 480)
-        win.BackgroundColor3 = Color3.fromRGB(10, 11, 14)
+        win.Size = KrozUI.IsMobile and UDim2.fromOffset(252, 330) or UDim2.fromOffset(304, 480)
+        win.BackgroundColor3 = Color3.fromRGB(11, 10, 12)
         win.BorderSizePixel = 0
+        win.ClipsDescendants = true
         win.Active = true
         win.Parent = sg
         lockerWin = win
-        mkCorner(win, 12)
-        mkStroke(win, Color3.fromRGB(72, 34, 40), 1.4, 0)
+        mkCorner(win, 14)
+        local winStroke = mkStroke(win, Theme.Accent, 1.3, 0.2)
+        local winGrad = Instance.new("UIGradient")
+        winGrad.Rotation = 135
+        winGrad.Color = ColorSequence.new({
+            ColorSequenceKeypoint.new(0, Theme.AccentBright),
+            ColorSequenceKeypoint.new(0.45, Color3.fromRGB(54, 42, 48)),
+            ColorSequenceKeypoint.new(1, Theme.AccentDark),
+        })
+        winGrad.Parent = winStroke
 
         local header = Instance.new("Frame")
-        header.Size = UDim2.new(1, 0, 0, 40)
-        header.BackgroundColor3 = Color3.fromRGB(16, 17, 22)
+        header.Size = UDim2.new(1, 0, 0, 44)
+        header.BackgroundColor3 = Color3.fromRGB(14, 13, 16)
         header.BorderSizePixel = 0
         header.Active = true
         header.ZIndex = 2
         header.Parent = win
-        mkCorner(header, 12)
+        mkCorner(header, 14)
 
         local hMask = Instance.new("Frame")
-        hMask.Size = UDim2.new(1, 0, 0, 12)
-        hMask.Position = UDim2.new(0, 0, 1, -12)
-        hMask.BackgroundColor3 = Color3.fromRGB(16, 17, 22)
+        hMask.Size = UDim2.new(1, 0, 0, 14)
+        hMask.Position = UDim2.new(0, 0, 1, -14)
+        hMask.BackgroundColor3 = Color3.fromRGB(14, 13, 16)
         hMask.BorderSizePixel = 0
         hMask.ZIndex = 2
         hMask.Parent = header
@@ -2740,7 +2749,7 @@ do
         local hLine = Instance.new("Frame")
         hLine.Size = UDim2.new(1, 0, 0, 1)
         hLine.Position = UDim2.new(0, 0, 1, -1)
-        hLine.BackgroundColor3 = Color3.fromRGB(72, 34, 40)
+        hLine.BackgroundColor3 = Color3.fromRGB(112, 26, 34)
         hLine.BorderSizePixel = 0
         hLine.ZIndex = 3
         hLine.Parent = header
@@ -2789,33 +2798,55 @@ do
             end
         end))
 
+        local accentBar = Instance.new("Frame")
+        accentBar.AnchorPoint = Vector2.new(0, 0.5)
+        accentBar.Position = UDim2.new(0, 12, 0.5, 0)
+        accentBar.Size = UDim2.fromOffset(3, 18)
+        accentBar.BackgroundColor3 = Theme.AccentBright
+        accentBar.BorderSizePixel = 0
+        accentBar.ZIndex = 3
+        accentBar.Parent = header
+        mkCorner(accentBar, 2)
+
         local titleLbl = Instance.new("TextLabel")
-        titleLbl.Size = UDim2.new(1, -48, 1, 0)
-        titleLbl.Position = UDim2.fromOffset(14, 0)
+        titleLbl.Size = UDim2.new(1, -64, 0, 16)
+        titleLbl.Position = UDim2.fromOffset(22, 8)
         titleLbl.BackgroundTransparency = 1
         titleLbl.Font = Enum.Font.GothamBold
-        titleLbl.Text = "3D Skin Locker"
-        titleLbl.TextSize = 13
-        titleLbl.TextColor3 = Color3.fromRGB(246, 248, 252)
+        titleLbl.Text = "ARMORY VIEWER"
+        titleLbl.TextSize = 12
+        titleLbl.TextColor3 = Theme.TextPrimary
         titleLbl.TextXAlignment = Enum.TextXAlignment.Left
         titleLbl.TextTruncate = Enum.TextTruncate.AtEnd
         titleLbl.ZIndex = 3
         titleLbl.Parent = header
 
+        local subLbl = Instance.new("TextLabel")
+        subLbl.Size = UDim2.new(1, -64, 0, 12)
+        subLbl.Position = UDim2.fromOffset(22, 24)
+        subLbl.BackgroundTransparency = 1
+        subLbl.Font = Enum.Font.GothamMedium
+        subLbl.Text = "VANDERLIN  ·  3D PREVIEW"
+        subLbl.TextSize = 9
+        subLbl.TextColor3 = Color3.fromRGB(224, 96, 104)
+        subLbl.TextXAlignment = Enum.TextXAlignment.Left
+        subLbl.ZIndex = 3
+        subLbl.Parent = header
+
         local closeBtn = Instance.new("TextButton")
         closeBtn.AnchorPoint = Vector2.new(1, 0.5)
-        closeBtn.Position = UDim2.new(1, -8, 0.5, 0)
-        closeBtn.Size = UDim2.fromOffset(24, 24)
-        closeBtn.BackgroundColor3 = Color3.fromRGB(20, 22, 28)
-        closeBtn.Text = "X"
+        closeBtn.Position = UDim2.new(1, -10, 0.5, 0)
+        closeBtn.Size = UDim2.fromOffset(26, 26)
+        closeBtn.BackgroundColor3 = Color3.fromRGB(34, 14, 17)
+        closeBtn.Text = "×"
         closeBtn.Font = Enum.Font.GothamBold
-        closeBtn.TextSize = 11
-        closeBtn.TextColor3 = Color3.fromRGB(239, 68, 68)
+        closeBtn.TextSize = 16
+        closeBtn.TextColor3 = Color3.fromRGB(248, 88, 94)
         closeBtn.AutoButtonColor = false
         closeBtn.ZIndex = 3
         closeBtn.Parent = header
         mkCorner(closeBtn, 6)
-        mkStroke(closeBtn, Color3.fromRGB(44, 49, 62), 1, 0)
+        mkStroke(closeBtn, Color3.fromRGB(178, 38, 46), 1, 0.2)
         closeBtn.MouseButton1Click:Connect(function()
             playUiClick(false)
             if Options.SkinSidePanel and Options.SkinSidePanel.SetValue then
@@ -2825,71 +2856,81 @@ do
             end
         end)
 
+        -- Recessed segmented tab switcher (Bat | Knife)
         local tabBar = Instance.new("Frame")
-        tabBar.Position = UDim2.fromOffset(12, 48)
-        tabBar.Size = UDim2.new(1, -24, 0, 28)
-        tabBar.BackgroundTransparency = 1
+        tabBar.Position = UDim2.fromOffset(12, 52)
+        tabBar.Size = UDim2.new(1, -24, 0, 32)
+        tabBar.BackgroundColor3 = Color3.fromRGB(16, 14, 18)
+        tabBar.BorderSizePixel = 0
         tabBar.Parent = win
+        mkCorner(tabBar, 8)
+        mkStroke(tabBar, Theme.CardBorder, 1, 0.25)
 
         local batTabBtn = Instance.new("TextButton")
-        batTabBtn.Size = KrozUI.IsMobile and UDim2.fromOffset(72, 26) or UDim2.fromOffset(82, 26)
-        batTabBtn.Position = UDim2.fromOffset(0, 0)
+        batTabBtn.Size = UDim2.new(0.5, -5, 1, -6)
+        batTabBtn.Position = UDim2.fromOffset(3, 3)
         batTabBtn.Font = Enum.Font.GothamBold
-        batTabBtn.Text = "Bat (9)"
+        batTabBtn.Text = "BAT  ·  9"
         batTabBtn.TextSize = 11
         batTabBtn.AutoButtonColor = false
         batTabBtn.Parent = tabBar
-        mkCorner(batTabBtn, 7)
-        local batTabStroke = mkStroke(batTabBtn, Color3.fromRGB(44, 49, 62), 1, 0)
+        mkCorner(batTabBtn, 6)
+        local batTabStroke = mkStroke(batTabBtn, Theme.CardBorder, 1, 0.45)
 
         local knifeTabBtn = Instance.new("TextButton")
-        knifeTabBtn.Size = KrozUI.IsMobile and UDim2.fromOffset(76, 26) or UDim2.fromOffset(88, 26)
-        knifeTabBtn.Position = KrozUI.IsMobile and UDim2.fromOffset(78, 0) or UDim2.fromOffset(88, 0)
+        knifeTabBtn.AnchorPoint = Vector2.new(1, 0)
+        knifeTabBtn.Size = UDim2.new(0.5, -5, 1, -6)
+        knifeTabBtn.Position = UDim2.new(1, -3, 0, 3)
         knifeTabBtn.Font = Enum.Font.GothamBold
-        knifeTabBtn.Text = "Knife (5)"
+        knifeTabBtn.Text = "KNIFE  ·  5"
         knifeTabBtn.TextSize = 11
         knifeTabBtn.AutoButtonColor = false
         knifeTabBtn.Parent = tabBar
-        mkCorner(knifeTabBtn, 7)
-        local knifeTabStroke = mkStroke(knifeTabBtn, Color3.fromRGB(44, 49, 62), 1, 0)
+        mkCorner(knifeTabBtn, 6)
+        local knifeTabStroke = mkStroke(knifeTabBtn, Theme.CardBorder, 1, 0.45)
 
-        local unequipBtn = Instance.new("TextButton")
-        unequipBtn.AnchorPoint = Vector2.new(1, 0)
-        unequipBtn.Position = UDim2.new(1, 0, 0, 0)
-        unequipBtn.Size = KrozUI.IsMobile and UDim2.fromOffset(58, 26) or UDim2.fromOffset(64, 26)
-        unequipBtn.BackgroundColor3 = Color3.fromRGB(48, 20, 24)
-        unequipBtn.Font = Enum.Font.GothamBold
-        unequipBtn.Text = "Clear"
-        unequipBtn.TextSize = 11
-        unequipBtn.AutoButtonColor = false
-        unequipBtn.TextColor3 = Color3.fromRGB(239, 68, 68)
-        unequipBtn.Parent = tabBar
-        mkCorner(unequipBtn, 7)
-        mkStroke(unequipBtn, Color3.fromRGB(239, 68, 68), 1, 0.25)
-
+        -- Horizontal showcase list (distinct 1-column Vanderlin layout)
         local scroll = Instance.new("ScrollingFrame")
-        scroll.Position = UDim2.fromOffset(12, 82)
-        scroll.Size = UDim2.new(1, -24, 1, -92)
+        scroll.Position = UDim2.fromOffset(12, 92)
+        scroll.Size = UDim2.new(1, -24, 1, -142)
         scroll.BackgroundTransparency = 1
         scroll.BorderSizePixel = 0
         scroll.ScrollBarThickness = 3
-        scroll.ScrollBarImageColor3 = Color3.fromRGB(226, 232, 240)
+        scroll.ScrollBarImageColor3 = Theme.Accent
         scroll.CanvasSize = UDim2.fromOffset(0, 0)
         scroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
         scroll.Parent = win
 
-        local grid = Instance.new("UIGridLayout")
-        grid.CellSize = KrozUI.IsMobile and UDim2.fromOffset(100, 114) or UDim2.fromOffset(132, 126)
-        grid.CellPadding = UDim2.fromOffset(8, 8)
-        grid.SortOrder = Enum.SortOrder.LayoutOrder
-        grid.Parent = scroll
+        local listLayout = Instance.new("UIListLayout")
+        listLayout.Padding = UDim.new(0, 7)
+        listLayout.SortOrder = Enum.SortOrder.LayoutOrder
+        listLayout.Parent = scroll
 
-        local gridPad = Instance.new("UIPadding")
-        gridPad.PaddingTop = UDim.new(0, 4)
-        gridPad.PaddingBottom = UDim.new(0, 8)
-        gridPad.PaddingLeft = UDim.new(0, 2)
-        gridPad.PaddingRight = UDim.new(0, 4)
-        gridPad.Parent = scroll
+        local listPad = Instance.new("UIPadding")
+        listPad.PaddingTop = UDim.new(0, 2)
+        listPad.PaddingBottom = UDim.new(0, 6)
+        listPad.PaddingRight = UDim.new(0, 4)
+        listPad.Parent = scroll
+
+        -- Bottom action footer bar
+        local footer = Instance.new("Frame")
+        footer.AnchorPoint = Vector2.new(0, 1)
+        footer.Position = UDim2.new(0, 12, 1, -10)
+        footer.Size = UDim2.new(1, -24, 0, 32)
+        footer.BackgroundTransparency = 1
+        footer.Parent = win
+
+        local unequipBtn = Instance.new("TextButton")
+        unequipBtn.Size = UDim2.fromScale(1, 1)
+        unequipBtn.BackgroundColor3 = Color3.fromRGB(44, 14, 18)
+        unequipBtn.Font = Enum.Font.GothamBold
+        unequipBtn.Text = "Unequip Current Slot"
+        unequipBtn.TextSize = 11
+        unequipBtn.AutoButtonColor = false
+        unequipBtn.TextColor3 = Color3.fromRGB(255, 132, 138)
+        unequipBtn.Parent = footer
+        mkCorner(unequipBtn, 8)
+        mkStroke(unequipBtn, Color3.fromRGB(184, 38, 46), 1, 0.25)
 
         local cardRefs = {}
 
@@ -2900,19 +2941,22 @@ do
             for _, info in ipairs(cardRefs) do
                 local isEq = (info.id == curId)
                 info.badge.Visible = isEq
-                info.stroke.Color = isEq and Color3.fromRGB(226, 232, 240) or Color3.fromRGB(44, 49, 62)
-                info.stroke.Thickness = isEq and 1.4 or 1
-                info.card.BackgroundColor3 = isEq and Color3.fromRGB(34, 38, 48) or Color3.fromRGB(20, 22, 28)
+                info.stroke.Color = isEq and Theme.AccentBright or Theme.CardBorder
+                info.stroke.Thickness = isEq and 1.3 or 1
+                info.stroke.Transparency = isEq and 0.1 or 0.3
+                info.card.BackgroundColor3 = isEq and Color3.fromRGB(32, 14, 19) or Color3.fromRGB(18, 16, 20)
             end
 
             local batOn = (activeTab == "bat")
-            batTabBtn.BackgroundColor3 = batOn and Color3.fromRGB(232, 236, 244) or Color3.fromRGB(18, 20, 26)
-            batTabBtn.TextColor3 = batOn and Color3.fromRGB(10, 11, 14) or Color3.fromRGB(148, 156, 172)
-            batTabStroke.Color = batOn and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(44, 49, 62)
+            batTabBtn.BackgroundColor3 = batOn and Theme.AccentDark or Color3.fromRGB(16, 14, 18)
+            batTabBtn.TextColor3 = batOn and Theme.TextPrimary or Theme.TextMuted
+            batTabStroke.Color = batOn and Theme.AccentBright or Theme.CardBorder
+            batTabStroke.Transparency = batOn and 0.15 or 0.7
 
-            knifeTabBtn.BackgroundColor3 = (not batOn) and Color3.fromRGB(232, 236, 244) or Color3.fromRGB(18, 20, 26)
-            knifeTabBtn.TextColor3 = (not batOn) and Color3.fromRGB(10, 11, 14) or Color3.fromRGB(148, 156, 172)
-            knifeTabStroke.Color = (not batOn) and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(44, 49, 62)
+            knifeTabBtn.BackgroundColor3 = (not batOn) and Theme.AccentDark or Color3.fromRGB(16, 14, 18)
+            knifeTabBtn.TextColor3 = (not batOn) and Theme.TextPrimary or Theme.TextMuted
+            knifeTabStroke.Color = (not batOn) and Theme.AccentBright or Theme.CardBorder
+            knifeTabStroke.Transparency = (not batOn) and 0.15 or 0.7
         end
 
         refreshPopupCards = updateCardHighlights
@@ -2926,27 +2970,31 @@ do
             cardRefs = {}
 
             local list = (activeTab == "bat") and BAT_SKINS or KNIFE_SKINS
+            local catSub = (activeTab == "bat") and "Bat Cosmetic" or "Knife Cosmetic"
             for idx, item in ipairs(list) do
                 local card = Instance.new("TextButton")
                 card.Name = item.id
                 card.Text = ""
                 card.AutoButtonColor = false
-                card.BackgroundColor3 = Color3.fromRGB(20, 22, 28)
+                card.Size = UDim2.new(1, 0, 0, KrozUI.IsMobile and 60 or 64)
+                card.BackgroundColor3 = Color3.fromRGB(18, 16, 20)
                 card.LayoutOrder = idx
                 card.Parent = scroll
-                mkCorner(card, 10)
-                local stroke = mkStroke(card, Color3.fromRGB(44, 49, 62), 1, 0)
+                mkCorner(card, 9)
+                local stroke = mkStroke(card, Theme.CardBorder, 1, 0.3)
 
                 local vp = Instance.new("ViewportFrame")
-                vp.Position = UDim2.fromOffset(6, 6)
-                vp.Size = UDim2.new(1, -12, 1, -34)
-                vp.BackgroundColor3 = Color3.fromRGB(14, 15, 19)
+                vp.AnchorPoint = Vector2.new(0, 0.5)
+                vp.Position = UDim2.new(0, 7, 0.5, 0)
+                vp.Size = KrozUI.IsMobile and UDim2.fromOffset(48, 48) or UDim2.fromOffset(52, 52)
+                vp.BackgroundColor3 = Color3.fromRGB(12, 11, 14)
                 vp.BorderSizePixel = 0
                 vp.Ambient = Color3.fromRGB(220, 224, 232)
                 vp.LightColor = Color3.fromRGB(255, 255, 255)
                 vp.LightDirection = Vector3.new(-1, -1, -1)
                 vp.Parent = card
                 mkCorner(vp, 7)
+                mkStroke(vp, Color3.fromRGB(48, 36, 42), 1, 0.35)
 
                 task.spawn(function()
                     if idx > 1 then
@@ -2957,31 +3005,43 @@ do
                     end
                 end)
 
+                local nameLbl = Instance.new("TextLabel")
+                nameLbl.Position = UDim2.fromOffset(KrozUI.IsMobile and 64 or 68, 13)
+                nameLbl.Size = UDim2.new(1, KrozUI.IsMobile and -122 or -130, 0, 17)
+                nameLbl.BackgroundTransparency = 1
+                nameLbl.Font = Enum.Font.GothamBold
+                nameLbl.Text = item.label
+                nameLbl.TextSize = 12
+                nameLbl.TextColor3 = Theme.TextPrimary
+                nameLbl.TextXAlignment = Enum.TextXAlignment.Left
+                nameLbl.TextTruncate = Enum.TextTruncate.AtEnd
+                nameLbl.Parent = card
+
+                local typeLbl = Instance.new("TextLabel")
+                typeLbl.Position = UDim2.fromOffset(KrozUI.IsMobile and 64 or 68, 32)
+                typeLbl.Size = UDim2.new(1, KrozUI.IsMobile and -122 or -130, 0, 14)
+                typeLbl.BackgroundTransparency = 1
+                typeLbl.Font = Enum.Font.Gotham
+                typeLbl.Text = catSub
+                typeLbl.TextSize = 10
+                typeLbl.TextColor3 = Theme.TextMuted
+                typeLbl.TextXAlignment = Enum.TextXAlignment.Left
+                typeLbl.Parent = card
+
                 local badge = Instance.new("TextLabel")
-                badge.Size = UDim2.fromOffset(62, 16)
-                badge.Position = UDim2.fromOffset(6, 6)
-                badge.BackgroundColor3 = Color3.fromRGB(20, 46, 32)
+                badge.AnchorPoint = Vector2.new(1, 0.5)
+                badge.Position = UDim2.new(1, -10, 0.5, 0)
+                badge.Size = UDim2.fromOffset(50, 20)
+                badge.BackgroundColor3 = Theme.AccentDark
                 badge.Font = Enum.Font.GothamBold
-                badge.Text = "EQUIPPED"
+                badge.Text = "ACTIVE"
                 badge.TextSize = 9
-                badge.TextColor3 = Color3.fromRGB(74, 222, 128)
+                badge.TextColor3 = Theme.TextPrimary
                 badge.Visible = false
                 badge.ZIndex = 3
                 badge.Parent = card
-                mkCorner(badge, 5)
-                mkStroke(badge, Color3.fromRGB(74, 222, 128), 1, 0.35)
-
-                local nameLbl = Instance.new("TextLabel")
-                nameLbl.AnchorPoint = Vector2.new(0, 1)
-                nameLbl.Position = UDim2.new(0, 6, 1, -5)
-                nameLbl.Size = UDim2.new(1, -12, 0, 20)
-                nameLbl.BackgroundTransparency = 1
-                nameLbl.Font = Enum.Font.GothamMedium
-                nameLbl.Text = item.label
-                nameLbl.TextSize = 11
-                nameLbl.TextColor3 = Color3.fromRGB(246, 248, 252)
-                nameLbl.TextTruncate = Enum.TextTruncate.AtEnd
-                nameLbl.Parent = card
+                mkCorner(badge, 6)
+                mkStroke(badge, Theme.AccentBright, 1, 0.2)
 
                 card.MouseButton1Click:Connect(function()
                     playUiClick(true)
@@ -7540,6 +7600,8 @@ if showAutoFarmTab and RPFishPage then
             end,
         })
         task.spawn(refreshFishState)
+    else
+        fishSpotSec:AddLabel({ Text = "Fishing: Available in Roleplay server only." })
     end
 
     -- Submodule B: Full Auto Garden
@@ -8091,6 +8153,8 @@ if showAutoFarmTab and RPFishPage then
         })
         -- Lazy-sync GardenClient only when Auto Garden is enabled (avoids startup getgc hitch)
         updateGardenStatus()
+    else
+        gardenSpotSec:AddLabel({ Text = "Plot Farm: Available in Roleplay server only." })
     end
 
     -- Submodule C: Auto Store Raid (งัดตู้ร้าน)
@@ -8237,6 +8301,8 @@ if showAutoFarmTab and RPFishPage then
                 end
             end))
         end))
+    else
+        raidInfoSec:AddLabel({ Text = "Shop Heist: Available in Roleplay server only." })
     end
 end
 end
