@@ -787,9 +787,19 @@ function VanderlinUI:CreateWindow(opts)
     function Window:Destroy()
         if destroyed then return end
         destroyed = true
+        pcall(function()
+            if LocalPlayer and LocalPlayer.Character then
+                local hum = LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+                if hum then hum.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.Viewer end
+            end
+        end)
         disconnectAll()
         pcall(function() mainGui:Destroy() end)
         pcall(function() toggleGui:Destroy() end)
+        if G.VANDERLIN_HUB_RUN_ID == RUN_ID then
+            G.VANDERLIN_HUB_RUN_ID = nil
+            G.VANDERLIN_WIN = nil
+        end
     end
     track(closeBtn.Activated:Connect(function() Window:Destroy() end))
 
@@ -1768,23 +1778,26 @@ function VanderlinUI:CreateWindow(opts)
         return Page
     end
 
-    -- Subtle living border rotation + hero banner metallic gleam on PC only
+    -- Subtle living border rotation + hero banner metallic gleam on PC only (auto-sleeps when hidden)
     local heroGleam = nil
+    local dashTabRef = nil
     if not IS_MOBILE then
         task.spawn(function()
             local rot = 90
             local gleamAt = os.clock() + 2.0
             while alive() do
-                task.wait(0.04)
-                if not alive() then break end
                 if uiVisible then
-                    rot = (rot + 1.2) % 360
+                    task.wait(0.08)
+                    if not alive() then break end
+                    rot = (rot + 2.2) % 360
                     shellStrokeGrad.Rotation = rot
-                    if heroGleam and heroGleam.Parent and os.clock() >= gleamAt then
-                        gleamAt = os.clock() + 4.8
+                    if heroGleam and heroGleam.Parent and Window._activePage == dashTabRef and os.clock() >= gleamAt then
+                        gleamAt = os.clock() + 5.2
                         heroGleam.Position = UDim2.new(-0.3, 0, -0.4, 0)
                         tw(heroGleam, 0.95, { Position = UDim2.new(1.3, 0, -0.4, 0) }, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut)
                     end
+                else
+                    task.wait(0.5)
                 end
             end
         end)
@@ -1794,6 +1807,7 @@ function VanderlinUI:CreateWindow(opts)
     -- BUILT-IN DASHBOARD TAB
     --=================================================================
     local dashTab = Window:AddTab("Dashboard")
+    dashTabRef = dashTab
     local hero = create("Frame", {
         Name = "HeroBanner",
         Size = UDim2.new(1, 0, 0, 96),
@@ -1877,18 +1891,15 @@ function VanderlinUI:CreateWindow(opts)
     local statsSec = dashTab:AddSection("Live Telemetry", "LIVE")
     local statsLbl = statsSec:AddLabel("FPS: --  |  Ping: -- ms  |  Session: 00:00")
     local startT = os.clock()
-    local frames, lastSample = 0, os.clock()
-    track(RunService.RenderStepped:Connect(function()
-        if uiVisible then frames = frames + 1 end
-    end))
+    -- Zero per-frame RenderStepped hook: sample FPS only every 1.5s while Dashboard is visible
     task.spawn(function()
         while alive() do
             task.wait(1.5)
             if not alive() then break end
-            if uiVisible then
-                local dt = math.max(0.1, os.clock() - lastSample)
-                local fps = math.floor(frames / dt + 0.5)
-                frames, lastSample = 0, os.clock()
+            if uiVisible and Window._activePage == dashTab then
+                local dt = RunService.Heartbeat:Wait()
+                if not alive() then break end
+                local fps = math.floor(1 / math.max(0.001, dt) + 0.5)
                 local ping = 0
                 pcall(function()
                     ping = math.floor(StatsService.Network.ServerStatsItem["Data Ping"]:GetValue() + 0.5)
