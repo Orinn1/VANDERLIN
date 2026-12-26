@@ -8592,6 +8592,22 @@ sysSec:AddButton({
     Callback = function() Win:Destroy() end,
 })
 
+-- Subtle footer credit at bottom of Settings
+create("TextLabel", {
+    Name = "CreditFooter",
+    Text = "Cr.KROZ Community",
+    Font = FONT_REG,
+    TextSize = 9,
+    TextColor3 = Color3.fromRGB(76, 72, 82),
+    TextTransparency = 0.35,
+    TextXAlignment = Enum.TextXAlignment.Right,
+    BackgroundTransparency = 1,
+    Size = UDim2.new(1, -4, 0, 14),
+    LayoutOrder = 999,
+    ZIndex = 4,
+    Parent = SettingsTab.Frame,
+})
+
 -- Auto-load saved profile on startup if configured
 task.defer(function()
     local autoName = getAutoLoadName()
